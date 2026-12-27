@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Athlete OS" />
+  <meta name="theme-color" content="#1e2228" />
+  <title>Athlete OS 2027 — Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-alpha: 0.11;
+      --glass-alpha-strong: 0.18;
+      --glass-alpha-soft: 0.07;
+      --glass-blur: 26px;
+      --glass-border: rgba(255, 255, 255, 0.34);
+      --glass-border-soft: rgba(255, 255, 255, 0.20);
+      --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --text-main: #FFFFFF;
+      --text-sub: rgba(255, 255, 255, 0.80);
+      --text-muted: rgba(255, 255, 255, 0.62);
+      --text-shadow: 0 1px 10px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      color: var(--text-main);
+      background: #1a1c20;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+    #wallpaper .contrast-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16, 20, 28, 0.28) 0%, rgba(18, 22, 28, 0.14) 48%, rgba(8, 10, 14, 0.38) 100%);
+    }
+
+    .ts { text-shadow: var(--text-shadow); }
+
+    .glass {
+      background: rgba(255, 255, 255, var(--glass-alpha));
+      backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-sheen), var(--glass-shadow);
+      border-radius: 24px;
+    }
+
+    .glass-strong {
+      background: rgba(255, 255, 255, var(--glass-alpha-strong));
+      backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(190%);
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), inset 0 -1px 0 rgba(255, 255, 255, 0.10), 0 20px 56px rgba(0, 0, 0, 0.32);
+      border-radius: 28px;
+    }
+
+    .glass-soft {
+      background: rgba(255, 255, 255, var(--glass-alpha-soft));
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid var(--glass-border-soft);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      border-radius: 16px;
+    }
+
+    .glass-dock {
+      position: fixed;
+      z-index: 50;
+      background: rgba(255, 255, 255, var(--glass-alpha));
+      backdrop-filter: blur(var(--glass-blur)) saturate(190%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 14px 44px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      border-radius: 26px;
+    }
+
+    .main-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: auto;
+      max-width: calc(100vw - 132px);
+      margin: 0 24px 0 108px;
+      padding: 24px 0 56px 0;
+    }
+
+    @media (min-width: 901px) {
+      .glass-dock {
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 76px;
+        flex-direction: column;
+        padding: 14px 8px;
+        gap: 8px;
+      }
+      .dock-brand { display: flex; margin-bottom: 6px; }
+    }
+
+    @media (max-width: 900px) {
+      .glass-dock {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 6px 8px;
+      }
+      .dock-brand { display: none; }
+      .main-shell {
+        width: auto;
+        max-width: 100%;
+        margin: 0;
+        padding: 20px 16px 104px 16px;
+      }
+    }
+
+    .liquid-app-icon {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+        0 10px 28px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: transform 0.28s var(--spring), background 0.22s ease, box-shadow 0.28s var(--spring);
+      cursor: pointer;
+    }
+    .liquid-app-icon svg {
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.28));
+      transition: transform 0.28s var(--spring);
+    }
+    .app-tile:hover .liquid-app-icon {
+      transform: translateY(-3px) scale(1.04);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 100%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 16px 34px rgba(0, 0, 0, 0.26);
+    }
+    .app-tile:hover .liquid-app-icon svg { transform: scale(1.08); }
+    .app-tile:active .liquid-app-icon { transform: scale(0.95); }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 52px;
+      height: 48px;
+      border-radius: 16px;
+      color: rgba(255, 255, 255, 0.76);
+      cursor: pointer;
+      transition: all 0.24s var(--spring);
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      transform: translateY(-1px) scale(1.04);
+    }
+    .nav-item:active { transform: scale(0.94); }
+    .nav-item.active {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 100%);
+      border-color: rgba(255, 255, 255, 0.44);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 6px 18px rgba(0, 0, 0, 0.18);
+      animation: iconPop 0.34s var(--spring);
+    }
+    .nav-item span { font-size: 9.5px; font-weight: 500; text-shadow: var(--text-shadow); }
+
+    @keyframes iconPop {
+      0% { transform: scale(0.9); }
+      55% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .home-widget-wrap {
+      transition: transform 0.28s var(--spring), opacity 0.24s ease;
+    }
+    .home-edit-active .home-widget-wrap {
+      position: relative;
+      border-radius: 26px;
+      outline: 1px dashed rgba(255, 255, 255, 0.45);
+      outline-offset: 6px;
+      animation: subtleFloat 2.4s ease-in-out infinite;
+    }
+    .home-edit-active .home-widget-wrap.is-hidden-widget { opacity: 0.42; }
+    @keyframes subtleFloat {
+      0%, 100% { transform: scale(0.996); }
+      50% { transform: scale(1.002); }
+    }
+
+    .glass-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      font-size: 13px;
+      outline: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .glass-input::placeholder { color: rgba(255, 255, 255, 0.58); }
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.62);
+    }
+    .glass-input option { background: #23272f; color: #FFFFFF; }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 6px 20px rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+      transition: transform 0.22s var(--spring), background 0.2s ease;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+    .btn-glass:hover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 100%);
+      transform: translateY(-1px);
+    }
+    .btn-glass:active { transform: scale(0.96); }
+    .btn-glass-accent {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.18) 100%);
+      border-color: rgba(255, 255, 255, 0.56);
+      font-weight: 600;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .seg-btn {
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+      transition: all 0.22s var(--spring);
+    }
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.26);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cat-chip.active {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.54);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: viewIn 0.36s var(--spring); }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.988); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ring-arc {
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset 0.55s var(--spring);
+    }
+
+    .abi-dash-ring-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      flex-shrink: 0;
+    }
+    .abi-dash-ring-svg { width: 148px; height: 148px; }
+    .abi-dash-ring-track { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 9; }
+    .abi-dash-ring-fill {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.95);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s var(--spring);
+    }
+    .abi-dash-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+    .abi-dash-chip.active {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.58);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .cal-pill {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 3px 7px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-left: 3px solid rgba(255, 255, 255, 0.85);
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+    .cal-pill:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(8, 10, 14, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    #toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 120;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.26s var(--spring);
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"].glass-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    input[type="range"].glass-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #FFFFFF;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="wallpaper" aria-hidden="true">
+    <svg id="sunrise-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="0.82">
+          <stop offset="0%" stop-color="#4A607A" />
+          <stop offset="28%" stop-color="#8FA0B2" />
+          <stop offset="56%" stop-color="#E6B89C" />
+          <stop offset="82%" stop-color="#FCD59C" />
+          <stop offset="100%" stop-color="#FFF0CC" />
+        </linearGradient>
+        <radialGradient id="sunGlow" cx="90%" cy="46%" r="52%">
+          <stop offset="0%" stop-color="#FFF8DF" stop-opacity="0.96" />
+          <stop offset="32%" stop-color="#FFC987" stop-opacity="0.62" />
+          <stop offset="68%" stop-color="#E29472" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="#8FA0B2" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="farMtn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#695E64" />
+          <stop offset="100%" stop-color="#9A7E78" />
+        </linearGradient>
+        <linearGradient id="midMtn" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#46383A" />
+          <stop offset="55%" stop-color="#684D47" />
+          <stop offset="100%" stop-color="#B0795E" />
+        </linearGradient>
+        <linearGradient id="mist1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#F6DDD0" stop-opacity="0.06" />
+          <stop offset="30%" stop-color="#FDE4CE" stop-opacity="0.72" />
+          <stop offset="62%" stop-color="#F4BDA2" stop-opacity="0.54" />
+          <stop offset="100%" stop-color="#FFE6C2" stop-opacity="0.80" />
+        </linearGradient>
+        <linearGradient id="mist2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F6BFA0" stop-opacity="0.62" />
+          <stop offset="100%" stop-color="#221E1C" stop-opacity="0" />
+        </linearGradient>
+        <filter id="softBlur" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="22" />
+        </filter>
+        <filter id="cloudBlur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="16" />
+        </filter>
+      </defs>
+
+      <rect width="1440" height="900" fill="url(#skyGrad)" />
+      <rect width="1440" height="900" fill="url(#sunGlow)" />
+      <g filter="url(#cloudBlur)" opacity="0.48">
+        <ellipse cx="220" cy="110" rx="240" ry="40" fill="#4E5D70" />
+        <ellipse cx="560" cy="160" rx="270" ry="34" fill="#7D8894" opacity="0.6" />
+        <ellipse cx="920" cy="118" rx="300" ry="32" fill="#C7B2AC" opacity="0.52" />
+        <ellipse cx="140" cy="235" rx="190" ry="26" fill="#D4BCB2" opacity="0.44" />
+      </g>
+      <path d="M0 445 L175 415 L295 365 L370 302 L465 338 L615 395 L790 385 L940 360 L1145 392 L1315 352 L1440 388 L1440 700 L0 700 Z" fill="url(#farMtn)" opacity="0.88" />
+      <path d="M0 498 L160 448 L365 316 L490 402 L685 452 L895 408 L1120 438 L1295 398 L1440 425 L1440 760 L0 760 Z" fill="url(#midMtn)" />
+      <g filter="url(#softBlur)">
+        <ellipse cx="320" cy="560" rx="340" ry="56" fill="url(#mist1)" />
+        <ellipse cx="760" cy="535" rx="390" ry="62" fill="url(#mist1)" />
+        <ellipse cx="1160" cy="510" rx="360" ry="68" fill="#FDE1C3" opacity="0.70" />
+        <ellipse cx="540" cy="600" rx="460" ry="58" fill="#F4C3A8" opacity="0.48" />
+      </g>
+      <path d="M0 640 L180 612 L420 578 L690 548 L960 520 L1210 498 L1440 468 L1440 900 L0 900 Z" fill="#1F211E" opacity="0.92" />
+      <rect x="0" y="545" width="1440" height="120" fill="url(#mist2)" filter="url(#softBlur)" />
+      <g id="pine-layer-back" fill="#171A17" opacity="0.86"></g>
+      <g id="pine-layer-front" fill="#0B0D0C"></g>
+      <rect x="0" y="838" width="1440" height="62" fill="#080A09" />
+    </svg>
+    <div class="contrast-veil"></div>
+  </div>
+
+  <nav class="glass-dock" aria-label="Navigation">
+    <button onclick="switchView('home')" class="dock-brand w-10 h-10 rounded-[14px] items-center justify-center font-semibold text-xs text-white cursor-pointer transition-transform active:scale-95" style="background: linear-gradient(145deg, rgba(255,255,255,0.28), rgba(255,255,255,0.06)); border: 1px solid rgba(255,255,255,0.42); box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);">JK</button>
+    <button class="nav-item active" data-view="home" onclick="switchView('home')" title="Home">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-view="kalender" onclick="switchView('kalender')" title="Kalender">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>
+      <span>Kalender</span>
+    </button>
+    <button class="nav-item" data-view="todos" onclick="switchView('todos')" title="To-Dos">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
+      <span>To-Dos</span>
+    </button>
+    <button class="nav-item" data-view="timer" onclick="switchView('timer')" title="Timer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      <span>Timer</span>
+    </button>
+    <button class="nav-item" data-view="langzeit" onclick="switchView('langzeit')" title="2027">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 17l5-5 4 4 7-7"/><path d="M15 9h5v5"/></svg>
+      <span>2027</span>
+    </button>
+    <button class="nav-item" data-view="settings" onclick="switchView('settings')" title="Setup">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>Setup</span>
+    </button>
+  </nav>
+
+  <main class="main-shell">
+    <div class="flex items-center justify-between gap-3 mb-7">
+      <span id="top-date" class="text-xs sm:text-sm font-medium text-white/90 ts"></span>
+      <div class="flex items-center gap-2">
+        <button id="edit-home-btn" onclick="toggleHomeEdit()" class="btn-glass text-xs">Anpassen</button>
+        <button onclick="openEventModal()" class="btn-glass btn-glass-accent text-xs">+ Termin</button>
+      </div>
+    </div>
+
+    <section id="view-home" class="view active space-y-6">
+      <div id="home-widgets-root" class="space-y-7"></div>
+    </section>
+
+    <section id="view-kalender" class="view space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="ts">
+          <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white">Kalender</h1>
+          <p id="cal-period-label" class="text-sm text-white/80 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="seg-control">
+            <button class="seg-btn" data-cal-view="day" onclick="setCalView('day')">Tag</button>
+            <button class="seg-btn active" data-cal-view="week" onclick="setCalView('week')">Woche</button>
+            <button class="seg-btn" data-cal-view="month" onclick="setCalView('month')">Monat</button>
+            <button class="seg-btn" data-cal-view="year" onclick="setCalView('year')">Jahr</button>
+          </div>
+          <div id="week-mode-toggle" class="seg-control" title="Wochenansicht umschalten">
+            <button type="button" class="seg-btn active" data-week-mode="calendar" onclick="setWeekMode('calendar')">Aktuelle Woche</button>
+            <button type="button" class="seg-btn" data-week-mode="next7" onclick="setWeekMode('next7')">Nächste 7 Tage</button>
+          </div>
+          <div class="inline-flex items-center gap-1">
+            <button onclick="shiftCal(-1)" class="btn-glass px-3 py-1.5" aria-label="Zurück">‹</button>
+            <button onclick="goToday()" class="btn-glass px-3.5 py-1.5 text-xs">Heute</button>
+            <button onclick="shiftCal(1)" class="btn-glass px-3.5 py-1.5" aria-label="Weiter">›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="cal-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div class="flex items-center gap-2 w-full sm:w-64 shrink-0 px-3 py-2 rounded-[14px] bg-white/10 backdrop-blur-[18px] border border-white/28 focus-within:bg-white/18 focus-within:border-white/60 transition">
+          <svg class="w-4 h-4 text-white/65 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="cal-search" type="search" oninput="calSearch = this.value; renderCalendar()" placeholder="Termine suchen…" class="w-full bg-transparent text-xs text-white placeholder-white/55 outline-none" />
+        </div>
+      </div>
+
+      <div id="cal-body" class="glass p-4 sm:p-6 overflow-x-auto"></div>
+    </section>
+
+    <section id="view-todos" class="view space-y-5">
+      <div class="ts">
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white">To-Dos</h1>
+        <p class="text-sm text-white/80 mt-0.5">Struktur für heute, diese Woche und 2027.</p>
+      </div>
+
+      <form onsubmit="addTodo(event)" class="glass p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-center">
+        <input id="todo-title" type="text" required placeholder="Neue Aufgabe oder Ziel…" class="glass-input lg:col-span-2" />
+        <select id="todo-scope" class="glass-input">
+          <option value="today">Heute</option>
+          <option value="week">Wöchentlich</option>
+          <option value="long">Langzeit 2027</option>
+        </select>
+        <select id="todo-area" class="glass-input">
+          <option value="Badminton">Badminton</option>
+          <option value="Schule/Abi">Schule / Abi</option>
+          <option value="Gym">Gym</option>
+          <option value="Alltag">Alltag</option>
+        </select>
+        <input id="todo-due" type="date" class="glass-input" />
+        <div class="flex items-center gap-2">
+          <select id="todo-prio" class="glass-input flex-1">
+            <option value="normal">Normal</option>
+            <option value="high">Wichtig</option>
+            <option value="low">Ruhig</option>
+          </select>
+          <button class="btn-glass btn-glass-accent shrink-0 px-4">+</button>
+        </div>
+      </form>
+
+      <div class="seg-control w-full sm:w-auto justify-between">
+        <button class="seg-btn flex-1 active" data-todo-tab="today" onclick="setTodoTab('today')">Heute</button>
+        <button class="seg-btn flex-1" data-todo-tab="week" onclick="setTodoTab('week')">Wöchentlich</button>
+        <button class="seg-btn flex-1" data-todo-tab="long" onclick="setTodoTab('long')">Langzeit 2027</button>
+      </div>
+
+      <div id="todo-list-container" class="glass p-5 space-y-2.5"></div>
+    </section>
+
+    <section id="view-timer" class="view space-y-5">
+      <div class="ts">
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white">Abi-Timer</h1>
+        <p class="text-sm text-white/80 mt-0.5">Fokus-Sessions tracken und Streak aufbauen.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="glass p-6 sm:p-8 lg:col-span-7 flex flex-col items-center gap-6">
+          <div class="seg-control flex-wrap justify-center">
+            <button class="seg-btn active" data-mode="60" onclick="setTimerMode('60')">60 Min</button>
+            <button class="seg-btn" data-mode="pomodoro" onclick="setTimerMode('pomodoro')">Pomodoro 25/5</button>
+            <button class="seg-btn" data-mode="90" onclick="setTimerMode('90')">Deep Work 90</button>
+            <button class="seg-btn" data-mode="custom" onclick="setTimerMode('custom')">Eigene</button>
+          </div>
+
+          <div id="custom-min-row" class="hidden items-center gap-2">
+            <input id="custom-min-input" type="number" min="1" max="240" value="45" onchange="applyCustomMinutes(this.value)" class="glass-input w-24 text-center py-1.5" />
+            <span class="text-xs text-white/75">Minuten</span>
+          </div>
+
+          <select id="timer-subject" onchange="state.timer.subject = this.value; save();" class="glass-input max-w-xs text-center">
+            <option>Mathe LK</option>
+            <option>Geschichte</option>
+            <option>Deutsch</option>
+            <option>Englisch</option>
+            <option>Chemie</option>
+            <option>Spanisch</option>
+            <option>Sporttheorie</option>
+            <option>Theater</option>
+            <option>Seminar</option>
+            <option>Sonstiges</option>
+          </select>
+
+          <div class="relative w-52 h-52 flex items-center justify-center my-1">
+            <svg class="w-full h-full" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="5" />
+              <circle id="timer-page-ring" class="ring-arc" cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.94)" stroke-width="5" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+            </svg>
+            <div class="absolute text-center ts">
+              <div id="timer-page-display" class="text-5xl font-light tracking-tight text-white">60:00</div>
+              <div id="timer-page-sub" class="text-xs text-white/75 mt-1">0%</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="timer-page-btn" onclick="toggleTimer()" class="btn-glass btn-glass-accent px-6 py-2.5">Start</button>
+            <button onclick="resetTimer()" class="btn-glass px-5 py-2.5">Reset</button>
+            <button onclick="completeTimerSession()" class="btn-glass px-5 py-2.5">Session abschließen & speichern</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="glass p-5 text-center ts">
+              <div id="stat-today-min" class="text-3xl font-light text-white">0 min</div>
+              <div class="text-xs text-white/70 mt-1">Heute gelernt</div>
+            </div>
+            <div class="glass p-5 text-center ts">
+              <div id="stat-streak" class="text-3xl font-light text-white">0 Tage</div>
+              <div class="text-xs text-white/70 mt-1">Lern-Streak</div>
+            </div>
+          </div>
+
+          <div class="glass p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-semibold text-white ts">Lern-Log</h2>
+              <span id="log-count" class="text-xs text-white/65">0 Sessions</span>
+            </div>
+            <div id="timer-log-list" class="space-y-2 max-h-[300px] overflow-y-auto no-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-langzeit" class="view space-y-5">
+      <div class="ts">
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white">Saison & Ziele 2027</h1>
+        <p class="text-sm text-white/80 mt-0.5">Alle Ziele und Meilensteine direkt anpassbar.</p>
+      </div>
+
+      <div class="glass p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-2.5 flex-1">
+            <input id="goal-title-input" type="text" onchange="updateMainGoal()" class="glass-input text-xl sm:text-2xl font-semibold py-2" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="goal-sub-input" type="text" onchange="updateMainGoal()" placeholder="Untertitel / Fokus" class="glass-input text-xs py-2" />
+              <input id="goal-date-input" type="date" onchange="updateMainGoal()" class="glass-input text-xs py-2" />
+            </div>
+          </div>
+          <div class="md:text-right shrink-0 ts">
+            <div id="hlm-days-left" class="text-5xl font-light tracking-tight text-white">—</div>
+            <div class="text-xs text-white/70">Tage verbleibend</div>
+          </div>
+        </div>
+        <div class="w-full h-2 rounded-full overflow-hidden bg-white/15 border border-white/20">
+          <div id="hlm-progress" class="h-full rounded-full bg-white/85 transition-all duration-700" style="width: 12%;"></div>
+        </div>
+      </div>
+
+      <div class="glass p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-base font-semibold text-white ts">Meilensteine & Phasen</h2>
+          <button onclick="addMilestone()" class="btn-glass text-xs">+ Meilenstein</button>
+        </div>
+        <div id="phases-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view space-y-5">
+      <div class="ts">
+        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white">Einstellungen</h1>
+        <p class="text-sm text-white/80 mt-0.5">Hintergrund, Liquid Glass und Backup.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass p-6 space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white ts">Glas-Transparenz</h2>
+              <span id="glass-val-label" class="text-xs text-white/80">11%</span>
+            </div>
+            <input id="glass-slider" type="range" min="0.04" max="0.28" step="0.01" value="0.11" oninput="updateGlassAlpha(this.value)" class="glass-range" />
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white ts">Weichzeichner (Blur)</h2>
+              <span id="blur-val-label" class="text-xs text-white/80">26px</span>
+            </div>
+            <input id="blur-slider" type="range" min="8" max="44" step="1" value="26" oninput="updateGlassBlur(this.value)" class="glass-range" />
+          </div>
+        </div>
+
+        <div class="glass p-6 space-y-4">
+          <h2 class="text-sm font-semibold text-white ts">Hintergrundbild</h2>
+          <input type="file" accept="image/*" onchange="uploadWallpaper(event)" class="glass-input text-xs" />
+          <button onclick="resetWallpaper()" class="btn-glass text-xs">Standard-Sonnenaufgang</button>
+        </div>
+
+        <div class="glass p-6 space-y-4 lg:col-span-2">
+          <h2 class="text-sm font-semibold text-white ts">Daten & Backup (localStorage)</h2>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportBackup()" class="btn-glass btn-glass-accent text-xs">JSON exportieren</button>
+            <label class="btn-glass text-xs cursor-pointer">
+              JSON importieren
+              <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+            </label>
+            <button onclick="resetAllData()" class="btn-glass text-xs">Alle Daten zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="event-modal" class="modal-backdrop" onclick="if(event.target===this) closeEventModal()">
+    <div class="glass-strong w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="event-modal-title" class="text-lg font-semibold text-white ts">Neuer Termin</h3>
+        <button onclick="closeEventModal()" class="w-8 h-8 rounded-full glass-soft flex items-center justify-center text-white/85 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveEvent(event)" class="space-y-3.5">
+        <input id="ev-id" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-white/75 mb-1">Titel</label>
+          <input id="ev-title" type="text" required placeholder="z. B. Badminton (TUSGS)" class="glass-input" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-white/75 mb-1">Kategorie</label>
+            <select id="ev-cat" class="glass-input">
+              <option value="badminton">Badminton</option>
+              <option value="schule">Schule / Abi</option>
+              <option value="turnier">Turnier</option>
+              <option value="gym">Gym / Sport</option>
+              <option value="privat">Privat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/75 mb-1">Datum</label>
+            <input id="ev-date" type="date" required class="glass-input" />
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-white/85 cursor-pointer">
+          <input id="ev-allday" type="checkbox" onchange="toggleAllDayFields()" />
+          Ganztägig
+        </label>
+        <div id="ev-time-row" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-white/75 mb-1">Startzeit</label>
+            <input id="ev-start" type="time" value="18:00" class="glass-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/75 mb-1">Endzeit</label>
+            <input id="ev-end" type="time" value="19:30" class="glass-input" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-white/75 mb-1">Ort</label>
+            <input id="ev-location" type="text" placeholder="Halle / Verein…" class="glass-input" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-white/75 mb-1">Wiederholung</label>
+            <select id="ev-repeat" class="glass-input">
+              <option value="none">Keine</option>
+              <option value="daily">Täglich</option>
+              <option value="weekly">Wöchentlich</option>
+              <option value="monthly">Monatlich</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-white/75 mb-1">Notizen</label>
+          <textarea id="ev-notes" rows="2" placeholder="Optional…" class="glass-input resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="ev-delete-btn" type="button" onclick="deleteEvent()" class="hidden btn-glass text-xs">Löschen</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeEventModal()" class="btn-glass text-xs">Abbrechen</button>
+            <button type="submit" class="btn-glass btn-glass-accent text-xs px-5">Speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'athlete_os_2027_liquid_v2';
+
+    const CAT_META = {
+      badminton: { label: 'Badminton',    color: '#7DD3FC' },
+      schule:    { label: 'Schule / Abi', color: '#FCD34D' },
+      turnier:   { label: 'Turnier',      color: '#FCA5A5' },
+      gym:       { label: 'Gym / Sport',  color: '#E5E7EB' },
+      privat:    { label: 'Privat',       color: '#86EFAC' }
+    };
+
+    function toKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function parseKey(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function addDays(d, n) {
+      const x = new Date(d);
+      x.setDate(x.getDate() + n);
+      return x;
+    }
+
+    const DEFAULT_STATE = {
+      wallpaper: null,
+      glassAlpha: 0.11,
+      glassBlur: 26,
+      weekMode: null,
+      mainGoal: {
+        title: 'Hamburger Landesmeisterschaften O19',
+        subtitle: 'Saison-Peak 2027 · SSW & TuS Germania Schnelsen',
+        date: '2027-11-20'
+      },
+      homeLayout: [
+        { id: 'countdown', label: 'Countdown & Begrüßung', visible: true },
+        { id: 'icons',     label: 'App-Icons',             visible: true },
+        { id: 'widgets',   label: 'To-Dos, Timer & Termine', visible: true }
+      ],
+      timer: {
+        mode: '60',
+        customMin: 45,
+        subject: 'Mathe LK',
+        durationSec: 3600,
+        elapsedSec: 0,
+        sessions: []
+      },
+      events: [
+        { id: 'b-mo',  title: 'Badminton (SSW)',   category: 'badminton', date: '2026-12-28', allDay: false, start: '20:00', end: '21:30', location: 'SSW',   notes: '', repeat: 'weekly' },
+        { id: 'b-di1', title: 'Badminton (TUSGS)', category: 'badminton', date: '2026-12-29', allDay: false, start: '18:00', end: '19:30', location: 'TuS Germania Schnelsen', notes: '', repeat: 'weekly' },
+        { id: 'b-di2', title: 'Badminton (TUSGS)', category: 'badminton', date: '2026-12-29', allDay: false, start: '20:00', end: '21:30', location: 'TuS Germania Schnelsen', notes: '', repeat: 'weekly' },
+        { id: 'b-mi',  title: 'Badminton (TUSGS)', category: 'badminton', date: '2026-12-30', allDay: false, start: '18:00', end: '19:30', location: 'TuS Germania Schnelsen', notes: '', repeat: 'weekly' },
+        { id: 'b-do',  title: 'Badminton (TUSGS)', category: 'badminton', date: '2026-12-31', allDay: false, start: '18:30', end: '20:00', location: 'TuS Germania Schnelsen', notes: '', repeat: 'weekly' },
+        { id: 'b-fr',  title: 'Badminton (SSW)',   category: 'badminton', date: '2027-01-01', allDay: false, start: '19:30', end: '21:00', location: 'SSW',   notes: '', repeat: 'weekly' },
+        { id: 'b-so',  title: 'Badminton (TUSGS)', category: 'badminton', date: '2026-12-27', allDay: false, start: '13:00', end: '15:00', location: 'TuS Germania Schnelsen', notes: '', repeat: 'weekly' },
+        { id: 'm-rl1', title: '1. Hamburger Rangliste O19', category: 'turnier', date: '2027-01-23', allDay: true, start: '', end: '', location: 'Hamburg', notes: 'Platzhalter zum Anpassen', repeat: 'none' },
+        { id: 'm-vor', title: 'Vorabitur 2027', category: 'schule', date: '2027-02-22', allDay: true, start: '', end: '', location: 'Schule', notes: 'Platzhalter zum Anpassen', repeat: 'none' },
+        { id: 'm-abi', title: 'Abitur 2027', category: 'schule', date: '2027-04-26', allDay: true, start: '', end: '', location: 'Schule', notes: 'Platzhalter zum Anpassen', repeat: 'none' },
+        { id: 'm-rl2', title: '2. Hamburger Rangliste O19', category: 'turnier', date: '2027-05-22', allDay: true, start: '', end: '', location: 'Hamburg', notes: 'Platzhalter zum Anpassen', repeat: 'none' },
+        { id: 'm-rl3', title: '3. Hamburger Rangliste O19', category: 'turnier', date: '2027-09-11', allDay: true, start: '', end: '', location: 'Hamburg', notes: 'Platzhalter zum Anpassen', repeat: 'none' },
+        { id: 'm-rl4', title: '4. Hamburger Rangliste O19', category: 'turnier', date: '2027-10-16', allDay: true, start: '', end: '', location: 'Hamburg', notes: 'Platzhalter zum Anpassen', repeat: 'none' },
+        { id: 'm-hlm', title: 'Hamburger Landesmeisterschaften O19', category: 'turnier', date: '2027-11-20', allDay: true, start: '', end: '', location: 'Hamburg', notes: 'Hauptziel 2027', repeat: 'none' }
+      ],
+      todos: [
+        { id: 't1', title: 'Früh aufstehen', scope: 'today', area: 'Alltag', due: '', prio: 'normal', done: false },
+        { id: 't2', title: 'Tag morgens planen', scope: 'today', area: 'Schule/Abi', due: '', prio: 'normal', done: false },
+        { id: 't3', title: '1 Stunde fürs Abi lernen', scope: 'today', area: 'Schule/Abi', due: '', prio: 'high', done: false },
+        { id: 't4', title: 'Training (Badminton / Gym)', scope: 'today', area: 'Badminton', due: '', prio: 'normal', done: false },
+        { id: 't5', title: 'Turnierdaten 2027 final pflegen', scope: 'week', area: 'Badminton', due: '', prio: 'normal', done: false },
+        { id: 't6', title: 'Vorabi-Lernplan abgleichen', scope: 'week', area: 'Schule/Abi', due: '', prio: 'high', done: false },
+        { id: 't7', title: 'Hamburger Landesmeisterschaften O19 Peak', scope: 'long', area: 'Badminton', due: '2027-11-20', prio: 'high', done: false },
+        { id: 't8', title: 'Abitur 2027 abschließen', scope: 'long', area: 'Schule/Abi', due: '2027-05-15', prio: 'high', done: false }
+      ],
+      phases: [
+        { id: 'p1', name: 'Vorbereitung', date: '2027-01-10', desc: 'Grundlagen & Gym-Aufbau', done: false },
+        { id: 'p2', name: 'Abi-Fokus', date: '2027-04-26', desc: 'Vorabitur & Prüfungen', done: false },
+        { id: 'p3', name: 'Ranglisten', date: '2027-09-01', desc: 'Turnierpraxis O19', done: false },
+        { id: 'p4', name: 'O19-Peak', date: '2027-11-20', desc: 'Hamburger Landesmeisterschaften', done: false }
+      ]
+    };
+
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = cloneDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          mainGoal: { ...base.mainGoal, ...(parsed.mainGoal || {}) },
+          timer: { ...base.timer, ...(parsed.timer || {}) }
+        };
+      } catch {
+        return cloneDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let calView = 'week';
+    let calCursor = new Date();
+    let calFilter = 'all';
+    let calSearch = '';
+    let activeTodoTab = 'today';
+    let homeEditMode = false;
+    let timerInterval = null;
+    let draggedWidgetId = null;
+
+    function getEffectiveWeekMode() {
+      if (state.weekMode === 'calendar' || state.weekMode === 'next7') return state.weekMode;
+      const dow = new Date().getDay();
+      return (dow === 0 || dow === 6) ? 'next7' : 'calendar';
+    }
+
+    function setWeekMode(mode) {
+      state.weekMode = mode;
+      save();
+      renderCalendar();
+      toast(mode === 'next7' ? 'Nächste 7 Tage aktiv.' : 'Aktuelle Woche (Mo–So) aktiv.');
+    }
+
+    function syncWeekModeToggleUI() {
+      const wrap = document.getElementById('week-mode-toggle');
+      if (!wrap) return;
+      wrap.classList.toggle('hidden', calView !== 'week');
+      const activeMode = getEffectiveWeekMode();
+      wrap.querySelectorAll('[data-week-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.weekMode === activeMode);
+      });
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch { toast('Speicherlimit erreicht.'); }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function drawPineTrees() {
+      const drawLayer = (id, count, baseY, minH, maxH, spread) => {
+        const g = document.getElementById(id);
+        let path = '';
+        for (let i = 0; i < count; i++) {
+          const x = (i / count) * 1440 + ((i * 37) % 19) - 9;
+          const h = minH + ((i * 53) % (maxH - minH));
+          const slope = (x / 1440) * spread;
+          const yBase = baseY - slope + ((i * 29) % 24);
+          const w = h * 0.28;
+          path += `M${x} ${yBase - h} L${x - w * 0.55} ${yBase - h * 0.58} L${x - w * 0.25} ${yBase - h * 0.58} L${x - w * 0.85} ${yBase - h * 0.22} L${x - w * 0.45} ${yBase - h * 0.22} L${x - w} ${yBase} L${x + w} ${yBase} L${x + w * 0.45} ${yBase - h * 0.22} L${x + w * 0.85} ${yBase - h * 0.22} L${x + w * 0.25} ${yBase - h * 0.58} L${x + w * 0.55} ${yBase - h * 0.58} Z `;
+        }
+        g.innerHTML = `<path d="${path}"/>`;
+      };
+      drawLayer('pine-layer-back', 42, 710, 58, 128, 115);
+      drawLayer('pine-layer-front', 38, 845, 95, 195, 75);
+    }
+
+    function applyGlassAppearance() {
+      const a = Number(state.glassAlpha ?? 0.11);
+      const b = Number(state.glassBlur ?? 26);
+      document.documentElement.style.setProperty('--glass-alpha', a.toFixed(2));
+      document.documentElement.style.setProperty('--glass-alpha-strong', Math.min(0.42, a + 0.08).toFixed(2));
+      document.documentElement.style.setProperty('--glass-alpha-soft', Math.max(0.03, a - 0.04).toFixed(2));
+      document.documentElement.style.setProperty('--glass-blur', `${b}px`);
+      document.getElementById('glass-slider').value = a;
+      document.getElementById('glass-val-label').textContent = `${Math.round(a * 100)}%`;
+      document.getElementById('blur-slider').value = b;
+      document.getElementById('blur-val-label').textContent = `${b}px`;
+    }
+    function updateGlassAlpha(val) { state.glassAlpha = Number(val); applyGlassAppearance(); save(); }
+    function updateGlassBlur(val)  { state.glassBlur = Number(val);  applyGlassAppearance(); save(); }
+
+    function applyWallpaper() {
+      const wp = document.getElementById('wallpaper');
+      const svg = document.getElementById('sunrise-svg');
+      if (state.wallpaper) {
+        wp.style.backgroundImage = `url(${state.wallpaper})`;
+        svg.style.display = 'none';
+      } else {
+        wp.style.backgroundImage = 'none';
+        svg.style.display = 'block';
+      }
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${name}`)?.classList.add('active');
+      document.querySelectorAll('.nav-item[data-view]').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === name);
+      });
+      if (name === 'home') renderHome();
+      if (name === 'kalender') renderCalendar();
+      if (name === 'todos') renderTodos();
+      if (name === 'timer') renderTimerUI();
+      if (name === 'langzeit') renderLongTerm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleHomeEdit() {
+      homeEditMode = !homeEditMode;
+      const btn = document.getElementById('edit-home-btn');
+      btn.textContent = homeEditMode ? 'Fertig' : 'Anpassen';
+      btn.classList.toggle('btn-glass-accent', homeEditMode);
+      renderHome();
+    }
+
+    function moveHomeWidget(id, dir) {
+      const idx = state.homeLayout.findIndex(w => w.id === id);
+      const next = idx + dir;
+      if (idx < 0 || next < 0 || next >= state.homeLayout.length) return;
+      [state.homeLayout[idx], state.homeLayout[next]] = [state.homeLayout[next], state.homeLayout[idx]];
+      save(); renderHome();
+    }
+
+    function toggleHomeWidgetVis(id) {
+      const w = state.homeLayout.find(x => x.id === id);
+      if (w) w.visible = !w.visible;
+      save(); renderHome();
+    }
+
+    function onWidgetDragStart(id) { draggedWidgetId = id; }
+    function onWidgetDrop(targetId) {
+      if (!draggedWidgetId || draggedWidgetId === targetId) return;
+      const from = state.homeLayout.findIndex(w => w.id === draggedWidgetId);
+      const to = state.homeLayout.findIndex(w => w.id === targetId);
+      if (from < 0 || to < 0) return;
+      const [moved] = state.homeLayout.splice(from, 1);
+      state.homeLayout.splice(to, 0, moved);
+      draggedWidgetId = null;
+      save(); renderHome();
+    }
+
+    function renderHome() {
+      const now = new Date();
+      document.getElementById('top-date').textContent = now.toLocaleDateString('de-DE', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const root = document.getElementById('home-widgets-root');
+      root.classList.toggle('home-edit-active', homeEditMode);
+
+      const daysLeft = Math.max(0, Math.ceil((parseKey(state.mainGoal.date) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000));
+      const todayTodos = state.todos.filter(t => t.scope === 'today');
+      const doneCount = todayTodos.filter(t => t.done).length;
+
+      const prevFilter = calFilter; const prevSearch = calSearch;
+      calFilter = 'all'; calSearch = '';
+      const upcoming = getEventsInRange(now, addDays(now, 45)).slice(0, 5);
+      calFilter = prevFilter; calSearch = prevSearch;
+
+      const blocks = {
+        countdown: `
+          <div class="ts">
+            <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight text-white">Hallo Jannes</h1>
+            <p class="text-sm sm:text-base font-normal text-white/85 mt-1.5">${escapeHtml(state.mainGoal.title)} · noch ${daysLeft} Tage</p>
+          </div>
+        `,
+        icons: `
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-y-6 gap-x-4 max-w-3xl">
+            <button onclick="switchView('todos'); setTodoTab('today')" class="app-tile flex flex-col items-center gap-2.5">
+              <div class="liquid-app-icon"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg></div>
+              <span class="text-xs font-medium text-white/92 ts">Heutige To-Dos</span>
+            </button>
+            <button onclick="switchView('todos'); setTodoTab('week')" class="app-tile flex flex-col items-center gap-2.5">
+              <div class="liquid-app-icon"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+              <span class="text-xs font-medium text-white/92 ts">Wöchentlich</span>
+            </button>
+            <button onclick="switchView('langzeit')" class="app-tile flex flex-col items-center gap-2.5">
+              <div class="liquid-app-icon"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 17l5-5 4 4 7-7"/><path d="M15 9h5v5"/></svg></div>
+              <span class="text-xs font-medium text-white/92 ts">Langzeit 2027</span>
+            </button>
+            <button onclick="switchView('timer')" class="app-tile flex flex-col items-center gap-2.5">
+              <div class="liquid-app-icon"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>
+              <span class="text-xs font-medium text-white/92 ts">Abi-Timer</span>
+            </button>
+            <button onclick="openEventModal()" class="app-tile flex flex-col items-center gap-2.5">
+              <div class="liquid-app-icon"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+              <span class="text-xs font-medium text-white/92 ts">Neuer Termin</span>
+            </button>
+            <button onclick="switchView('settings')" class="app-tile flex flex-col items-center gap-2.5">
+              <div class="liquid-app-icon"><svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+              <span class="text-xs font-medium text-white/92 ts">Setup</span>
+            </button>
+          </div>
+        `,
+        widgets: `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="glass p-5 sm:p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-semibold text-white ts">Heutige To-Dos</h2>
+                <span class="text-xs text-white/70">${doneCount}/${todayTodos.length}</span>
+              </div>
+              <form onsubmit="quickAddTodo(event)" class="flex gap-2 mb-4">
+                <input id="quick-todo-input" type="text" required placeholder="Aufgabe hinzufügen…" class="glass-input py-2" />
+                <button class="btn-glass btn-glass-accent shrink-0 px-3.5">+</button>
+              </form>
+              <div class="space-y-2 flex-1">${todayTodos.length ? todayTodos.map(t => todoRowHTML(t, true)).join('') : `<p class="text-xs text-white/65 py-4 text-center">Keine Aufgaben.</p>`}</div>
+            </div>
+
+            <div class="glass p-5 sm:p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="text-base font-semibold text-white ts">Abi-Timer</h2>
+                <select id="home-timer-subject" onchange="state.timer.subject = this.value; save(); renderTimerUI();" class="glass-input !w-auto py-1 px-2.5 text-xs rounded-full">
+                  <option>Mathe LK</option>
+                  <option>Geschichte</option>
+                  <option>Deutsch</option>
+                  <option>Englisch</option>
+                  <option>Chemie</option>
+                  <option>Spanisch</option>
+                  <option>Sporttheorie</option>
+                  <option>Theater</option>
+                  <option>Seminar</option>
+                  <option>Sonstiges</option>
+                </select>
+              </div>
+              <div class="flex flex-col items-center justify-center py-1 gap-3.5">
+                <div class="abi-dash-ring-wrap flex items-center justify-center">
+                  <svg class="abi-dash-ring-svg" viewBox="0 0 148 148" aria-hidden="true">
+                    <circle class="abi-dash-ring-track" cx="74" cy="74" r="64" />
+                    <circle id="home-timer-ring" class="ring-arc abi-dash-ring-fill" cx="74" cy="74" r="64" stroke-dasharray="402.12" stroke-dashoffset="402.12" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center ts pointer-events-none">
+                    <div id="home-timer-display" class="text-[28px] font-semibold tracking-tight leading-none text-white">60:00</div>
+                    <div id="home-timer-pct" class="text-[11px] text-white/75 mt-1">0%</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="setTimerMode('60')" class="abi-dash-chip ${state.timer.mode === '60' ? 'active' : ''}">60m</button>
+                  <button onclick="setTimerMode('pomodoro')" class="abi-dash-chip ${state.timer.mode === 'pomodoro' ? 'active' : ''}">25m</button>
+                  <button onclick="setTimerMode('90')" class="abi-dash-chip ${state.timer.mode === '90' ? 'active' : ''}">90m</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="home-timer-btn" onclick="toggleTimer()" class="btn-glass btn-glass-accent px-5">Start</button>
+                  <button onclick="resetTimer()" class="btn-glass">Reset</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-3 mt-2 border-t border-white/15 text-[11px] text-white/80">
+                <span id="home-timer-today">Heute: 0 / 60 min</span>
+                <span id="home-timer-streak">Streak: 0 Tage</span>
+              </div>
+            </div>
+
+            <div class="glass p-5 sm:p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-semibold text-white ts">Nächste Termine</h2>
+                <button onclick="switchView('kalender')" class="text-xs font-medium text-white/75 hover:text-white cursor-pointer">Alle →</button>
+              </div>
+              <div class="space-y-2 flex-1">
+                ${upcoming.length ? upcoming.map(ev => {
+                  const meta = CAT_META[ev.category] || CAT_META.privat;
+                  const dLabel = parseKey(ev.occDate).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+                  return `
+                    <button onclick="openEventModal('${ev.id}', '${ev.occDate}')" class="w-full text-left flex items-center gap-3 p-2.5 rounded-[14px] glass-soft hover:bg-white/15 transition cursor-pointer">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background:${meta.color};"></span>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-sm font-medium text-white truncate">${escapeHtml(ev.title)}</div>
+                        <div class="text-[11px] text-white/70">${dLabel} · ${ev.allDay ? 'Ganztägig' : `${ev.start}–${ev.end}`}</div>
+                      </div>
+                    </button>`;
+                }).join('') : `<p class="text-xs text-white/65 py-4 text-center">Keine Termine.</p>`}
+              </div>
+            </div>
+          </div>
+        `
+      };
+
+      root.innerHTML = state.homeLayout
+        .filter(w => homeEditMode || w.visible)
+        .map((w, idx) => `
+          <div class="home-widget-wrap ${!w.visible ? 'is-hidden-widget' : ''}"
+               draggable="${homeEditMode}"
+               ondragstart="onWidgetDragStart('${w.id}')"
+               ondragover="event.preventDefault()"
+               ondrop="onWidgetDrop('${w.id}')">
+            ${homeEditMode ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-medium text-white/85 ts">${w.label}</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="moveHomeWidget('${w.id}', -1)" class="btn-glass px-2.5 py-1 text-xs" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button onclick="moveHomeWidget('${w.id}', 1)" class="btn-glass px-2.5 py-1 text-xs" ${idx === state.homeLayout.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button onclick="toggleHomeWidgetVis('${w.id}')" class="btn-glass px-3 py-1 text-xs">${w.visible ? 'Ausblenden' : 'Einblenden'}</button>
+                </div>
+              </div>
+            ` : ''}
+            ${blocks[w.id]}
+          </div>
+        `).join('');
+
+      renderTimerUI();
+    }
+
+    function setTimerMode(mode) {
+      clearInterval(timerInterval); timerInterval = null;
+      state.timer.mode = mode;
+      state.timer.elapsedSec = 0;
+      if (mode === '60') state.timer.durationSec = 3600;
+      else if (mode === 'pomodoro') state.timer.durationSec = 1500;
+      else if (mode === '90') state.timer.durationSec = 5400;
+      else state.timer.durationSec = Math.max(60, (state.timer.customMin || 45) * 60);
+      save(); renderTimerUI();
+    }
+
+    function applyCustomMinutes(val) {
+      const m = Math.max(1, Math.min(240, Number(val) || 45));
+      state.timer.customMin = m;
+      if (state.timer.mode === 'custom') {
+        state.timer.durationSec = m * 60;
+        state.timer.elapsedSec = 0;
+      }
+      save(); renderTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval); timerInterval = null;
+        save(); renderTimerUI(); return;
+      }
+      timerInterval = setInterval(() => {
+        if (state.timer.elapsedSec < state.timer.durationSec) {
+          state.timer.elapsedSec++;
+          if (state.timer.elapsedSec % 5 === 0) save();
+          renderTimerUI();
+        } else {
+          completeTimerSession();
+        }
+      }, 1000);
+      renderTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval); timerInterval = null;
+      state.timer.elapsedSec = 0;
+      save(); renderTimerUI();
+    }
+
+    function completeTimerSession() {
+      clearInterval(timerInterval); timerInterval = null;
+      const mins = Math.max(1, Math.round(state.timer.elapsedSec / 60));
+      if (state.timer.elapsedSec > 0) {
+        state.timer.sessions.unshift({
+          id: 's-' + Date.now(),
+          date: toKey(new Date()),
+          subject: state.timer.subject,
+          mode: state.timer.mode === 'pomodoro' ? 'Pomodoro' : state.timer.mode === '90' ? 'Deep Work' : state.timer.mode === 'custom' ? 'Eigene' : '60 Min',
+          minutes: mins
+        });
+        toast(`Session gespeichert: ${mins} min ${state.timer.subject}`);
+      }
+      state.timer.elapsedSec = 0;
+      save(); renderTimerUI();
+    }
+
+    function calcStreak() {
+      const days = new Set(state.timer.sessions.map(s => s.date));
+      let streak = 0;
+      let cur = new Date();
+      while (days.has(toKey(cur))) {
+        streak++;
+        cur = addDays(cur, -1);
+      }
+      return streak;
+    }
+
+    function renderTimerUI() {
+      const rem = Math.max(0, state.timer.durationSec - state.timer.elapsedSec);
+      const m = String(Math.floor(rem / 60)).padStart(2, '0');
+      const s = String(rem % 60).padStart(2, '0');
+      const pct = Math.min(100, Math.round((state.timer.elapsedSec / Math.max(1, state.timer.durationSec)) * 100));
+      const homeCirc = 2 * Math.PI * 64;
+      const homeOffset = homeCirc * (1 - pct / 100);
+      const pageOffset = 326.73 * (1 - pct / 100);
+      const btnText = timerInterval ? 'Pause' : 'Start';
+      const todayKey = toKey(new Date());
+      const todayMins = state.timer.sessions.filter(x => x.date === todayKey).reduce((a, b) => a + b.minutes, 0) + Math.floor(state.timer.elapsedSec / 60);
+      const streak = calcStreak();
+
+      const hd = document.getElementById('home-timer-display');
+      if (hd) {
+        hd.textContent = `${m}:${s}`;
+        document.getElementById('home-timer-pct').textContent = `${pct}%`;
+        document.getElementById('home-timer-ring').style.strokeDashoffset = homeOffset.toFixed(2);
+        document.getElementById('home-timer-btn').textContent = btnText;
+        const hSub = document.getElementById('home-timer-subject');
+        if (hSub) hSub.value = state.timer.subject;
+        const hToday = document.getElementById('home-timer-today');
+        if (hToday) hToday.textContent = `Heute: ${todayMins} / 60 min`;
+        const hStreak = document.getElementById('home-timer-streak');
+        if (hStreak) hStreak.textContent = `Streak: ${streak} Tage`;
+      }
+
+      const pd = document.getElementById('timer-page-display');
+      if (pd) {
+        pd.textContent = `${m}:${s}`;
+        document.getElementById('timer-page-sub').textContent = `${pct}% · ${state.timer.subject}`;
+        document.getElementById('timer-page-ring').style.strokeDashoffset = pageOffset;
+        document.getElementById('timer-page-btn').textContent = btnText;
+        document.getElementById('timer-subject').value = state.timer.subject;
+        document.getElementById('custom-min-row').classList.toggle('hidden', state.timer.mode !== 'custom');
+        document.getElementById('custom-min-row').classList.toggle('flex', state.timer.mode === 'custom');
+        document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.timer.mode));
+
+        document.getElementById('stat-today-min').textContent = `${todayMins} min`;
+        document.getElementById('stat-streak').textContent = `${streak} Tage`;
+        document.getElementById('log-count').textContent = `${state.timer.sessions.length} Sessions`;
+        document.getElementById('timer-log-list').innerHTML = state.timer.sessions.length
+          ? state.timer.sessions.slice(0, 20).map(x => `
+            <div class="flex items-center justify-between p-2.5 rounded-[14px] glass-soft text-xs">
+              <div>
+                <div class="font-medium text-white">${escapeHtml(x.subject)}</div>
+                <div class="text-[11px] text-white/65">${x.date} · ${x.mode}</div>
+              </div>
+              <span class="font-semibold text-white/90">${x.minutes} min</span>
+            </div>`).join('')
+          : `<p class="text-xs text-white/65 py-4 text-center">Noch keine gespeicherten Sessions.</p>`;
+      }
+    }
+
+    function getEventsInRange(rangeStart, rangeEnd) {
+      const results = [];
+      const rs = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), rangeStart.getDate());
+      const re = new Date(rangeEnd.getFullYear(), rangeEnd.getMonth(), rangeEnd.getDate());
+      const q = (calSearch || '').trim().toLowerCase();
+
+      state.events.forEach(ev => {
+        if (calFilter !== 'all' && ev.category !== calFilter) return;
+        if (q && !`${ev.title} ${ev.location || ''} ${ev.notes || ''}`.toLowerCase().includes(q)) return;
+        const base = parseKey(ev.date);
+
+        if (ev.repeat === 'none') {
+          if (base >= rs && base <= re) results.push({ ...ev, occDate: ev.date });
+          return;
+        }
+        if (ev.repeat === 'daily') {
+          let cur = base > rs ? new Date(base) : new Date(rs);
+          while (cur <= re) { results.push({ ...ev, occDate: toKey(cur) }); cur = addDays(cur, 1); }
+          return;
+        }
+        if (ev.repeat === 'weekly') {
+          let cur = new Date(base);
+          if (cur < rs) cur = addDays(cur, Math.ceil((rs - cur) / 86400000 / 7) * 7);
+          while (cur <= re) { results.push({ ...ev, occDate: toKey(cur) }); cur = addDays(cur, 7); }
+          return;
+        }
+        if (ev.repeat === 'monthly') {
+          let cur = new Date(base);
+          while (cur <= re) {
+            if (cur >= rs) results.push({ ...ev, occDate: toKey(cur) });
+            cur = new Date(cur.getFullYear(), cur.getMonth() + 1, base.getDate());
+          }
+        }
+      });
+
+      results.sort((a, b) => {
+        if (a.occDate !== b.occDate) return a.occDate.localeCompare(b.occDate);
+        if (a.allDay && !b.allDay) return -1;
+        if (!a.allDay && b.allDay) return 1;
+        return (a.start || '').localeCompare(b.start || '');
+      });
+      return results;
+    }
+
+    function renderCalFilters() {
+      const box = document.getElementById('cal-filters');
+      const items = [{ id: 'all', label: 'Alle', color: '#FFFFFF' }]
+        .concat(Object.entries(CAT_META).map(([id, m]) => ({ id, label: m.label, color: m.color })));
+      box.innerHTML = items.map(it => `
+        <button onclick="setCalFilter('${it.id}')" class="cat-chip shrink-0 ${calFilter === it.id ? 'active' : ''}">
+          <span class="w-2 h-2 rounded-full" style="background:${it.color};"></span>
+          ${it.label}
+        </button>`).join('');
+    }
+    function setCalFilter(f) { calFilter = f; renderCalendar(); }
+    function setCalView(v) {
+      calView = v;
+      document.querySelectorAll('[data-cal-view]').forEach(b => b.classList.toggle('active', b.dataset.calView === v));
+      renderCalendar();
+    }
+    function shiftCal(dir) {
+      const d = new Date(calCursor);
+      if (calView === 'day') d.setDate(d.getDate() + dir);
+      else if (calView === 'week') d.setDate(d.getDate() + dir * 7);
+      else if (calView === 'month') d.setMonth(d.getMonth() + dir);
+      else d.setFullYear(d.getFullYear() + dir);
+      calCursor = d;
+      renderCalendar();
+    }
+    function goToday() { calCursor = new Date(); renderCalendar(); }
+
+    function renderCalendar() {
+      renderCalFilters();
+      syncWeekModeToggleUI();
+      const label = document.getElementById('cal-period-label');
+      const body = document.getElementById('cal-body');
+      const todayKey = toKey(new Date());
+
+      if (calView === 'day') {
+        label.textContent = calCursor.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const events = getEventsInRange(calCursor, calCursor);
+        const dayKey = toKey(calCursor);
+        const hours = Array.from({ length: 16 }, (_, i) => i + 7);
+        body.innerHTML = `
+          <div class="divide-y divide-white/15">
+            ${hours.map(h => {
+              const hh = String(h).padStart(2, '0');
+              const slotEvs = events.filter(e => !e.allDay && (e.start || '').startsWith(hh + ':'));
+              return `
+                <div onclick="openEventModal(null,'${dayKey}','${hh}:00')" class="flex gap-4 py-2.5 min-h-[46px] hover:bg-white/10 rounded-lg px-2 cursor-pointer transition">
+                  <span class="w-12 text-xs text-white/65 shrink-0">${hh}:00</span>
+                  <div class="flex-1 flex flex-wrap gap-1.5">
+                    ${slotEvs.map(e => `<button onclick="event.stopPropagation(); openEventModal('${e.id}','${dayKey}')" class="cal-pill !w-auto px-2.5 py-1" style="border-left-color:${CAT_META[e.category].color};">${e.start}–${e.end} · ${escapeHtml(e.title)}</button>`).join('')}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+        return;
+      }
+
+      if (calView === 'week') {
+        const mode = getEffectiveWeekMode();
+        const isRolling = mode === 'next7';
+        const startDay = isRolling
+          ? new Date(calCursor.getFullYear(), calCursor.getMonth(), calCursor.getDate())
+          : addDays(calCursor, -((calCursor.getDay() + 6) % 7));
+        const endDay = addDays(startDay, 6);
+        const spanText = `${startDay.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })} – ${endDay.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+        const autoHint = state.weekMode === null && isRolling ? ' · Wochenende-Vorschau' : '';
+        label.textContent = `${spanText}${autoHint}`;
+        const events = getEventsInRange(startDay, endDay);
+        const days = Array.from({ length: 7 }, (_, i) => addDays(startDay, i));
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+            ${days.map(d => {
+              const k = toKey(d);
+              const isToday = k === todayKey;
+              const dayEvs = events.filter(e => e.occDate === k);
+              return `
+                <div onclick="openEventModal(null,'${k}')" class="p-3 rounded-[18px] cursor-pointer transition min-h-[150px] flex flex-col gap-2 glass-soft hover:bg-white/15" style="${isToday ? 'border-color:rgba(255,255,255,0.65);background:rgba(255,255,255,0.16);' : ''}">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs text-white/75">${d.toLocaleDateString('de-DE', { weekday: 'short' })}</span>
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${isToday ? 'bg-white/30 border border-white/60 text-white' : 'text-white/90'}">${d.getDate()}</span>
+                  </div>
+                  <div class="space-y-1.5 flex-1">
+                    ${dayEvs.map(e => `
+                      <button onclick="event.stopPropagation(); openEventModal('${e.id}','${k}')" class="cal-pill py-1.5 px-2" style="border-left-color:${CAT_META[e.category].color};">
+                        <div class="text-[10px] text-white/70">${e.allDay ? 'Ganztägig' : e.start}</div>
+                        <div class="truncate">${escapeHtml(e.title)}</div>
+                      </button>`).join('')}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+        return;
+      }
+
+      if (calView === 'month') {
+        label.textContent = calCursor.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+        const first = new Date(calCursor.getFullYear(), calCursor.getMonth(), 1);
+        const start = addDays(first, -((first.getDay() + 6) % 7));
+        const end = addDays(start, 41);
+        const events = getEventsInRange(start, end);
+        const headers = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+        const cells = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+        body.innerHTML = `
+          <div class="min-w-[600px]">
+            <div class="grid grid-cols-7 gap-1.5 mb-2">
+              ${headers.map(h => `<div class="text-center text-[11px] font-medium text-white/65 py-1">${h}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">
+              ${cells.map(d => {
+                const k = toKey(d);
+                const inMonth = d.getMonth() === calCursor.getMonth();
+                const isToday = k === todayKey;
+                const dayEvs = events.filter(e => e.occDate === k);
+                return `
+                  <div onclick="openEventModal(null,'${k}')" class="p-1.5 rounded-[14px] min-h-[88px] flex flex-col gap-1 cursor-pointer transition hover:bg-white/15 glass-soft" style="opacity:${inMonth ? 1 : 0.48};${isToday ? 'border-color:rgba(255,255,255,0.68);background:rgba(255,255,255,0.18);' : ''}">
+                    <div class="flex justify-end">
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold ${isToday ? 'bg-white/30 text-white' : 'text-white/90'}">${d.getDate()}</span>
+                    </div>
+                    <div class="space-y-0.5">
+                      ${dayEvs.slice(0, 3).map(e => `<button onclick="event.stopPropagation(); openEventModal('${e.id}','${k}')" class="cal-pill" style="border-left-color:${CAT_META[e.category].color};">${escapeHtml(e.title)}</button>`).join('')}
+                      ${dayEvs.length > 3 ? `<div class="text-[10px] text-white/65 px-1">+${dayEvs.length - 3}</div>` : ''}
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const yr = calCursor.getFullYear();
+      label.textContent = String(yr);
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          ${Array.from({ length: 12 }, (_, m) => {
+            const first = new Date(yr, m, 1);
+            const dim = new Date(yr, m + 1, 0).getDate();
+            const pad = (first.getDay() + 6) % 7;
+            const mEvs = getEventsInRange(first, new Date(yr, m, dim));
+            return `
+              <button onclick="calCursor = new Date(${yr}, ${m}, 1); setCalView('month')" class="text-left p-3.5 rounded-[18px] glass-soft hover:bg-white/16 transition cursor-pointer">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-semibold text-white">${first.toLocaleDateString('de-DE', { month: 'long' })}</span>
+                  <span class="text-[10px] text-white/65">${mEvs.length}</span>
+                </div>
+                <div class="grid grid-cols-7 gap-0.5 text-[10px] text-center">
+                  ${Array.from({ length: pad }, () => `<span></span>`).join('')}
+                  ${Array.from({ length: dim }, (_, i) => {
+                    const k = toKey(new Date(yr, m, i + 1));
+                    const isToday = k === todayKey;
+                    const hasT = mEvs.some(e => e.occDate === k && e.category === 'turnier');
+                    return `<span class="h-5 flex flex-col items-center justify-center rounded-full ${isToday ? 'bg-white/30 font-semibold text-white' : 'text-white/80'}">${i + 1}${hasT ? `<i class="w-1 h-1 rounded-full bg-red-300 -mt-0.5"></i>` : ''}</span>`;
+                  }).join('')}
+                </div>
+              </button>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function openEventModal(id = null, dateStr = null, startTime = '18:00') {
+      const modal = document.getElementById('event-modal');
+      const delBtn = document.getElementById('ev-delete-btn');
+      if (id) {
+        const ev = state.events.find(e => e.id === id);
+        if (!ev) return;
+        document.getElementById('event-modal-title').textContent = 'Termin bearbeiten';
+        document.getElementById('ev-id').value = ev.id;
+        document.getElementById('ev-title').value = ev.title;
+        document.getElementById('ev-cat').value = ev.category;
+        document.getElementById('ev-date').value = ev.date;
+        document.getElementById('ev-allday').checked = !!ev.allDay;
+        document.getElementById('ev-start').value = ev.start || '18:00';
+        document.getElementById('ev-end').value = ev.end || '19:30';
+        document.getElementById('ev-location').value = ev.location || '';
+        document.getElementById('ev-repeat').value = ev.repeat || 'none';
+        document.getElementById('ev-notes').value = ev.notes || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('event-modal-title').textContent = 'Neuer Termin';
+        document.getElementById('ev-id').value = '';
+        document.getElementById('ev-title').value = '';
+        document.getElementById('ev-cat').value = 'badminton';
+        document.getElementById('ev-date').value = dateStr || toKey(new Date());
+        document.getElementById('ev-allday').checked = false;
+        document.getElementById('ev-start').value = startTime;
+        const [sh, sm] = startTime.split(':').map(Number);
+        document.getElementById('ev-end').value = `${String(Math.min(23, sh + 1)).padStart(2, '0')}:${String(sm).padStart(2, '0')}`;
+        document.getElementById('ev-location').value = '';
+        document.getElementById('ev-repeat').value = 'none';
+        document.getElementById('ev-notes').value = '';
+        delBtn.classList.add('hidden');
+      }
+      toggleAllDayFields();
+      modal.classList.add('open');
+    }
+    function closeEventModal() { document.getElementById('event-modal').classList.remove('open'); }
+    function toggleAllDayFields() {
+      document.getElementById('ev-time-row').style.display = document.getElementById('ev-allday').checked ? 'none' : 'grid';
+    }
+    function saveEvent(e) {
+      e.preventDefault();
+      const id = document.getElementById('ev-id').value;
+      const payload = {
+        id: id || 'ev-' + Date.now(),
+        title: document.getElementById('ev-title').value.trim(),
+        category: document.getElementById('ev-cat').value,
+        date: document.getElementById('ev-date').value,
+        allDay: document.getElementById('ev-allday').checked,
+        start: document.getElementById('ev-start').value,
+        end: document.getElementById('ev-end').value,
+        location: document.getElementById('ev-location').value.trim(),
+        repeat: document.getElementById('ev-repeat').value,
+        notes: document.getElementById('ev-notes').value.trim()
+      };
+      if (id) {
+        const idx = state.events.findIndex(x => x.id === id);
+        if (idx >= 0) state.events[idx] = payload;
+        toast('Termin aktualisiert.');
+      } else {
+        state.events.push(payload);
+        toast('Termin erstellt.');
+      }
+      save(); closeEventModal(); renderCalendar(); renderHome(); renderLongTerm();
+    }
+    function deleteEvent() {
+      const id = document.getElementById('ev-id').value;
+      state.events = state.events.filter(e => e.id !== id);
+      save(); closeEventModal(); renderCalendar(); renderHome(); renderLongTerm();
+      toast('Termin gelöscht.');
+    }
+
+    function todoRowHTML(t, compact = false) {
+      return `
+        <div class="flex items-center gap-2.5 p-2.5 rounded-[14px] glass-soft hover:bg-white/14 transition">
+          <button onclick="toggleTodo('${t.id}')" class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 cursor-pointer transition" style="border-color:${t.done ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)'};background:${t.done ? 'rgba(255,255,255,0.32)' : 'transparent'};color:#fff;font-size:11px;">${t.done ? '✓' : ''}</button>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-medium ${t.done ? 'line-through text-white/45' : 'text-white'} truncate">${escapeHtml(t.title)}</div>
+            ${!compact ? `<div class="text-[11px] text-white/65 mt-0.5">${t.area}${t.due ? ` · ${t.due}` : ''}${t.prio === 'high' ? ' · Wichtig' : ''}</div>` : ''}
+          </div>
+          <button onclick="deleteTodo('${t.id}')" class="text-xs text-white/55 hover:text-white px-1.5 cursor-pointer">✕</button>
+        </div>`;
+    }
+    function quickAddTodo(e) {
+      e.preventDefault();
+      const inp = document.getElementById('quick-todo-input');
+      const title = inp.value.trim();
+      if (!title) return;
+      state.todos.unshift({ id: 't-' + Date.now(), title, scope: 'today', area: 'Alltag', due: '', prio: 'normal', done: false });
+      inp.value = '';
+      save(); renderHome(); renderTodos();
+    }
+    function addTodo(e) {
+      e.preventDefault();
+      const title = document.getElementById('todo-title').value.trim();
+      if (!title) return;
+      state.todos.unshift({
+        id: 't-' + Date.now(),
+        title,
+        scope: document.getElementById('todo-scope').value,
+        area: document.getElementById('todo-area').value,
+        due: document.getElementById('todo-due').value,
+        prio: document.getElementById('todo-prio').value,
+        done: false
+      });
+      document.getElementById('todo-title').value = '';
+      document.getElementById('todo-due').value = '';
+      save(); renderTodos(); renderHome();
+      toast('Aufgabe hinzugefügt.');
+    }
+    function toggleTodo(id) {
+      const t = state.todos.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      save(); renderHome(); renderTodos();
+    }
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(x => x.id !== id);
+      save(); renderHome(); renderTodos();
+    }
+    function setTodoTab(tab) {
+      activeTodoTab = tab;
+      document.querySelectorAll('[data-todo-tab]').forEach(b => b.classList.toggle('active', b.dataset.todoTab === tab));
+      renderTodos();
+    }
+    function renderTodos() {
+      const items = state.todos.filter(t => t.scope === activeTodoTab);
+      document.getElementById('todo-list-container').innerHTML = items.length
+        ? items.map(t => todoRowHTML(t, false)).join('')
+        : `<p class="text-xs text-white/65 py-6 text-center">Keine Einträge in dieser Ansicht.</p>`;
+    }
+
+    function updateMainGoal() {
+      state.mainGoal.title = document.getElementById('goal-title-input').value.trim() || 'Hauptziel 2027';
+      state.mainGoal.subtitle = document.getElementById('goal-sub-input').value.trim();
+      state.mainGoal.date = document.getElementById('goal-date-input').value || '2027-11-20';
+      save(); renderLongTerm(); renderHome();
+      toast('Hauptziel aktualisiert.');
+    }
+    function addMilestone() {
+      state.phases.push({ id: 'p-' + Date.now(), name: 'Neuer Meilenstein', date: '2027-06-01', desc: 'Beschreibung', done: false });
+      save(); renderLongTerm();
+    }
+    function updateMilestone(id, field, val) {
+      const p = state.phases.find(x => x.id === id);
+      if (p) p[field] = val;
+      save();
+    }
+    function deleteMilestone(id) {
+      state.phases = state.phases.filter(x => x.id !== id);
+      save(); renderLongTerm();
+    }
+
+    function renderLongTerm() {
+      document.getElementById('goal-title-input').value = state.mainGoal.title;
+      document.getElementById('goal-sub-input').value = state.mainGoal.subtitle || '';
+      document.getElementById('goal-date-input').value = state.mainGoal.date;
+
+      const now = new Date();
+      const startRef = new Date('2026-12-01');
+      const target = parseKey(state.mainGoal.date);
+      const total = Math.max(1, (target - startRef) / 86400000);
+      const elapsed = Math.max(0, (now - startRef) / 86400000);
+      const pct = Math.min(100, Math.max(4, Math.round((elapsed / total) * 100)));
+      const left = Math.max(0, Math.ceil((target - now) / 86400000));
+
+      document.getElementById('hlm-days-left').textContent = left;
+      document.getElementById('hlm-progress').style.width = `${pct}%`;
+
+      document.getElementById('phases-list').innerHTML = state.phases.map(p => `
+        <div class="p-4 rounded-[18px] glass-soft space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <button onclick="updateMilestone('${p.id}','done',${!p.done}); renderLongTerm()" class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 cursor-pointer" style="border-color:rgba(255,255,255,0.6);background:${p.done ? 'rgba(255,255,255,0.32)' : 'transparent'};color:#fff;font-size:11px;">${p.done ? '✓' : ''}</button>
+            <input type="text" value="${escapeHtml(p.name)}" onchange="updateMilestone('${p.id}','name',this.value)" class="glass-input py-1.5 font-medium text-sm ${p.done ? 'line-through opacity-60' : ''}" />
+            <button onclick="deleteMilestone('${p.id}')" class="text-xs text-white/55 hover:text-white px-1 cursor-pointer">✕</button>
+          </div>
+          <input type="text" value="${escapeHtml(p.desc)}" onchange="updateMilestone('${p.id}','desc',this.value)" class="glass-input py-1.5 text-xs" />
+          <input type="date" value="${p.date}" onchange="updateMilestone('${p.id}','date',this.value)" class="glass-input py-1.5 text-xs" />
+        </div>`).join('');
+    }
+
+    function uploadWallpaper(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.wallpaper = reader.result; applyWallpaper(); save(); toast('Hintergrund gespeichert.'); };
+      reader.readAsDataURL(file);
+    }
+    function resetWallpaper() { state.wallpaper = null; applyWallpaper(); save(); toast('Standard-Sonnenaufgang aktiv.'); }
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'athlete-os-2027-backup.json';
+      a.click();
+      toast('Backup heruntergeladen.');
+    }
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const base = cloneDefaultState();
+          state = {
+            ...base,
+            ...parsed,
+            mainGoal: { ...base.mainGoal, ...(parsed.mainGoal || {}) },
+            timer: { ...base.timer, ...(parsed.timer || {}) }
+          };
+          save(); init(); toast('Backup wiederhergestellt.');
+        } catch { toast('Ungültige JSON-Datei.'); }
+      };
+      reader.readAsText(file);
+    }
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = cloneDefaultState();
+      init();
+      toast('Alle Daten zurückgesetzt.');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function init() {
+      drawPineTrees();
+      applyWallpaper();
+      applyGlassAppearance();
+      renderHome();
+      renderCalendar();
+      renderTodos();
+      renderTimerUI();
+      renderLongTerm();
+    }
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
